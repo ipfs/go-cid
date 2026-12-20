@@ -21,10 +21,10 @@ func uvarint(buf string) (uint64, int, error) {
 	// we have a binary string so we can't use a range loop
 	for i := 0; i < len(buf); i++ {
 		b := buf[i]
+		if (i == 8 && b >= 0x80) || i >= varint.MaxLenUvarint63 {
+			return 0, 0, varint.ErrOverflow
+		}
 		if b < 0x80 {
-			if i > 9 || i == 9 && b > 1 {
-				return 0, 0, varint.ErrOverflow
-			}
 			if b == 0 && i > 0 {
 				return 0, 0, varint.ErrNotMinimal
 			}
